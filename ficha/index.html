@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha de candidatura · Priscila Patta</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Great+Vibes&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#B8974A;--goldd:#8C7333;--goldl:#D8C98A;--hl:#E8836B;--ink:#0B0B0B;--mute:#9A917F;--paper:#F2EBDC}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--paper);font-family:Jost,sans-serif}
+.aviso{position:fixed;top:0;left:0;right:0;background:var(--hl);color:var(--ink);font-size:13px;text-align:center;padding:6px 10px;z-index:5}
+.barra{position:fixed;top:0;left:0;height:3px;background:var(--gold);transition:width .4s}
+main{min-height:100%;display:flex;align-items:center;justify-content:center;padding:90px 24px 60px}
+.tela{max-width:640px;width:100%;animation:entra .45s ease}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.num{color:var(--gold);font-size:14px;letter-spacing:.12em;margin-bottom:14px}
+.assin{font-family:"Great Vibes",cursive;color:var(--gold);font-size:42px;margin:0 0 6px}
+h1,h2{font-family:"Playfair Display",serif;font-weight:400;line-height:1.25;margin:0 0 14px}
+h1{font-size:40px}h2{font-size:30px}
+.porque{color:var(--mute);font-size:16px;line-height:1.5;margin:0 0 26px}
+input[type=text],input[type=email],input[type=tel],textarea{width:100%;background:transparent;border:0;border-bottom:1px solid var(--goldd);color:var(--paper);font:inherit;font-size:22px;padding:10px 2px;outline:none}
+textarea{min-height:120px;resize:vertical;font-size:19px;line-height:1.5}
+input:focus,textarea:focus{border-bottom-color:var(--goldl)}
+.opcoes{display:flex;flex-direction:column;gap:10px}
+.op{display:flex;gap:14px;align-items:center;border:1px solid var(--goldd);border-radius:6px;padding:13px 16px;cursor:pointer;font-size:18px;transition:.2s}
+.op:hover{border-color:var(--goldl)}
+.op.sel{background:rgba(184,151,74,.16);border-color:var(--gold)}
+.op .k{border:1px solid var(--gold);color:var(--gold);font-size:13px;min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:4px}
+.acoes{margin-top:28px;display:flex;gap:16px;align-items:center}
+button{background:var(--gold);color:var(--ink);border:0;border-radius:4px;font:inherit;font-size:17px;font-weight:500;padding:12px 26px;cursor:pointer}
+button:hover{background:var(--goldl)}
+.voltar{background:transparent;color:var(--mute);padding:12px 4px}
+.voltar:hover{background:transparent;color:var(--paper)}
+.dica{color:var(--mute);font-size:13px}
+.selo{display:inline-block;border:1px solid var(--gold);color:var(--gold);font-size:12px;letter-spacing:.14em;padding:4px 10px;border-radius:3px;margin-bottom:22px}
+</style>
+</head>
+<body>
+<div class="barra" id="barra"></div>
+<main id="palco"></main>
+<script>
+const R = {};
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbxcLmBlX3sdm7nGEgNTyryHghYGk0wFZjjEVt6HhHb692gi-ehzDxvmqRp6LSLrzbz8/exec"; // endereço do código da planilha
+let enviando = false, erro = "";
+const telas = [
+ {tipo:"abertura"},
+ {id:"nome",t:"Como você gostaria de ser chamada?",p:"",f:"text"},
+ {id:"email",t:"Qual é o seu melhor e-mail?",p:"",f:"email"},
+ {id:"whats",t:"Qual é o seu WhatsApp, com DDD?",p:"É por ele que eu chamo você, se o meu trabalho for o seu caminho.",f:"tel"},
+ {id:"insta",t:"Onde eu encontro o seu trabalho?",p:"O seu @ no Instagram, um site ou um portfólio. É o que eu vou olhar antes de ler as suas respostas.",f:"text"},
+ {id:"cidade",t:"Em que cidade você mora, e em qual linguagem você trabalha?",p:"Por exemplo, Belém, teatro. Ou Porto Alegre, música.",f:"text"},
+ {id:"frentes",t:"Quais são as suas frentes de trabalho hoje?",p:"Marque todas. Pergunto porque a quantidade de frentes diz muito sobre onde vai a sua energia.",multi:true,o:["Intérprete, atriz, bailarina, musicista","Criadora, diretora, coreógrafa, compositora","Professora","Produtora","Gestora de escola, espaço, grupo ou companhia","Pesquisadora","Outra frente"]},
+ {id:"tempo",t:"Há quanto tempo você trabalha na área recebendo cachê?",p:"",o:["Ainda não recebo cachê","Até 5 anos","De 5 a 15 anos","Mais de 15 anos"]},
+ {id:"renda",t:"Em média, quanto o seu trabalho artístico rende por mês?",p:"Pergunto para entender o seu momento e indicar o caminho que cabe nele. Fica só entre nós.",o:["Até R$ 5 mil","De R$ 5 mil a R$ 10 mil","De R$ 10 mil a R$ 20 mil","Mais de R$ 20 mil","Prefiro não dizer"]},
+{id:"lugar",t:"Hoje, como você se vê no seu meio?",p:"",o:["Ainda sou pouco reconhecida.","Sou muito elogiada e mal paga.","Tenho trajetória e ainda cobro menos do que o meu trabalho vale.","Já sou referência e quero ir mais longe."]},
+ {id:"doze",t:"O que você quer que esteja diferente na sua carreira daqui a 12 meses?",p:"Escreva do seu jeito, com o máximo de detalhes. Não existe resposta certa.",f:"area"},
+ {id:"oport",t:"Qual foi a última oportunidade que você quis muito? O que aconteceu?",p:"Um edital, um convite, uma vaga, uma turnê, uma turma. Conte o que você fez e como terminou.",f:"area"},
+ {id:"trava",t:"O que mais impede o seu trabalho de ocupar o lugar que ele merece?",p:"Escreva com as suas palavras. É a partir delas que eu começo a ler a sua carreira.",f:"area"},
+{id:"desejo",t:"Qual é o seu desejo mais urgente hoje?",p:"",o:["Ser reconhecida como referência.","Dizer o meu preço com segurança.","Ser convidada para os trabalhos que eu quero.","Colocar o meu projeto na rua.","Parar de aceitar tudo o que aparece."]},
+ {id:"tentou",t:"O que você já tentou para chegar aonde quer na carreira? E o que faltou em cada tentativa?",p:"Cursos, mentorias, livros, sozinha. Conte o que funcionou e o que não funcionou.",f:"area"},
+{id:"agora",t:"Se a sua candidatura for escolhida, você quer começar agora?",p:"",o:["Sim.","Sim, mas quero tirar dúvidas antes.","Ainda estou avaliando."]},
+ {id:"invest",t:"Quando você decide investir na sua carreira, como costuma ser?",p:"Pergunto para indicar o caminho que cabe no seu momento, e não para julgar.",o:["Eu decido e tenho uma reserva para a minha carreira","Eu decido e organizo o orçamento","Eu decido junto com outra pessoa","Agora não tenho como investir"]},
+ {id:"origem",t:"Como você chegou até o meu trabalho?",p:"Última pergunta. Ela me ajuda a saber onde estão as profissionais como você.",o:["Pelo Instagram","Pelo YouTube","Pela newsletter","Por indicação de alguém","Já fiz um curso comigo","Outro caminho"]},
+ {tipo:"fim"}
+];
+let i = 0;
+const palco = document.getElementById("palco");
+const total = telas.length - 2;
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function mostra(){
+ const t = telas[i];
+ document.getElementById("barra").style.width = (100*i/(telas.length-1))+"%";
+ if(t.tipo==="abertura"){
+  palco.innerHTML = `<div class="tela"><span class="selo">CERCA DE 6 MINUTOS</span>
+   <p class="assin">Priscila Patta</p>
+   <p class="porque">Seleção</p><h1>Ficha de candidatura</h1>
+   <p class="porque">Para profissionais das artes que decidiram ser bem pagas pelo que criam. Nem toda candidatura segue. Eu leio cada uma e escolho com quem trabalhar.</p>
+   <p class="dica">As suas respostas vão para mim, Priscila Patta, e servem para eu avaliar a sua candidatura. Ficam numa planilha do Google, e uso apoio de inteligência artificial para ler. Guardo por 12 meses. Para apagar antes, escreva para metodopatta@gmail.com.</p>
+   <div class="acoes"><button onclick="anda(1)">Iniciar a minha candidatura</button><span class="dica">ou aperte Enter</span></div></div>`;
+  return;
+ }
+ if(t.tipo==="fim"){
+  palco.innerHTML = `<div class="tela"><p class="assin">Recebi.</p>
+   <h2>Obrigada por confiar a sua história a mim.</h2>
+   <p class="porque">Eu leio cada ficha com atenção. Se o meu trabalho for o seu caminho, eu chamo você no WhatsApp em até 3 dias. Se não for, eu digo também, e indico por onde começar.</p>
+   <div class="acoes"><button class="voltar" onclick="anda(-1)">← voltar</button></div></div>`;
+  return;
+ }
+ const n = i;
+ let campo = "";
+ if(t.o){
+  const sel = R[t.id] || (t.multi?[]:null);
+  campo = `<div class="opcoes">` + t.o.map((x,k)=>{
+   const on = t.multi ? sel.includes(x) : sel===x;
+   return `<div class="op${on?" sel":""}" onclick="marca('${t.id}',${k})"><span class="k">${String.fromCharCode(65+k)}</span>${esc(x)}</div>`}).join("") + `</div>`;
+ } else if(t.f==="area"){
+  campo = `<textarea id="cx" placeholder="Escreva aqui...">${esc(R[t.id]||"")}</textarea>`;
+ } else {
+  campo = `<input id="cx" type="${t.f}" placeholder="Escreva aqui..." value="${esc(R[t.id]||"")}">`;
+ }
+ palco.innerHTML = `<div class="tela"><div class="num">${n} de ${total} →</div>
+  <h2>${esc(t.t)}</h2>${t.p?`<p class="porque">${esc(t.p)}</p>`:""}${campo}<input id="site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px">${erro?`<p class="porque">${erro}</p>`:""}
+  <div class="acoes"><button class="voltar" onclick="anda(-1)">← voltar</button><button onclick="anda(1)">${n===total?"Enviar a ficha":"OK"}</button>${t.o&&!t.multi?"":'<span class="dica">'+(t.f==="area"?"Shift + Enter para nova linha":"ou aperte Enter")+'</span>'}</div></div>`;
+ const cx = document.getElementById("cx"); if(cx) cx.focus();
+}
+function guarda(){const t=telas[i];const cx=document.getElementById("cx");if(cx&&t.id)R[t.id]=cx.value}
+function anda(d){guarda();if(d>0&&i===total){envia();return}erro="";i=Math.max(0,Math.min(telas.length-1,i+d));mostra()}
+async function envia(){
+ if(enviando) return;
+ if(!(R.nome||"").trim() || (R.whats||"").replace(/\D/g,"").length<10){erro="Falta o seu nome ou o seu WhatsApp com DDD. Volte às primeiras perguntas e complete.";mostra();return}
+ const site=(document.getElementById("site")||{}).value||"";
+ enviando=true; erro="Enviando a sua ficha..."; mostra();
+ try{
+  const r = await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({respostas:R,site:site})});
+  const j = await r.json(); if(!j.ok) throw new Error();
+  erro=""; i=telas.length-1;
+ }catch(e){erro="A sua ficha ainda não chegou. Confira a internet e toque em Enviar a ficha outra vez."}
+ enviando=false; mostra();
+}
+function marca(id,k){
+ const t = telas[i]; const x = t.o[k];
+ if(t.multi){R[id]=R[id]||[];R[id]=R[id].includes(x)?R[id].filter(y=>y!==x):[...R[id],x];mostra()}
+ else{R[id]=x;mostra();if(i<total)setTimeout(()=>anda(1),350)}
+}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();anda(1)}});
+mostra();
+</script>
+</body>
+</html>
