@@ -44,6 +44,7 @@ button:hover{background:var(--goldl)}
 const R = {};
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbxcLmBlX3sdm7nGEgNTyryHghYGk0wFZjjEVt6HhHb692gi-ehzDxvmqRp6LSLrzbz8/exec"; // endereço do código da planilha
 let enviando = false, erro = "";
+const PAGINA = new URLSearchParams(location.search).get("p");
 const telas = [
  {tipo:"abertura"},
  {id:"nome",t:"Como você gostaria de ser chamada?",p:"",f:"text"},
@@ -110,6 +111,7 @@ async function envia(){
  if(enviando) return;
  if(!(R.nome||"").trim() || (R.whats||"").replace(/\D/g,"").length<10){erro="Falta o seu nome ou o seu WhatsApp com DDD. Volte às primeiras perguntas e complete.";mostra();return}
  const site=(document.getElementById("site")||{}).value||"";
+ if(/^(497|997)$/.test(PAGINA||"") && !/página/.test(R.origem||"")) R.origem=(R.origem||"")+" · página de R$ "+PAGINA;
  enviando=true; erro="Enviando a sua ficha..."; mostra();
  try{
   const r = await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({respostas:R,site:site})});
