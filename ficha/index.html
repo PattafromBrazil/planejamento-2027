@@ -111,7 +111,7 @@ async function envia(){
  if(enviando) return;
  if(!(R.nome||"").trim() || (R.whats||"").replace(/\D/g,"").length<10){erro="Falta o seu nome ou o seu WhatsApp com DDD. Volte às primeiras perguntas e complete.";mostra();return}
  const site=(document.getElementById("site")||{}).value||"";
- if(/^(497|997)$/.test(PAGINA||"") && !/página/.test(R.origem||"")) R.origem=(R.origem||"")+" · página de R$ "+PAGINA;
+ if(/^(497|997|pp)$/.test(PAGINA||"") && !/página|Profissionalizando/.test(R.origem||"")) R.origem=(R.origem||"")+(PAGINA==="pp"?" · Profissionalizando":" · página de R$ "+PAGINA);
  enviando=true; erro="Enviando a sua ficha..."; mostra();
  try{
   const r = await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({respostas:R,site:site})});
